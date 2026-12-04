@@ -1,0 +1,27 @@
+{
+  "name": "longtail-sentinel",
+  "version": "1.0.0",
+  "description": "Real-time Long-Tail Solana Liquidity Risk, AMM Slippage Impact & Autonomous Pre-Trade Guardrail Agent powered by CoinGecko & GeckoTerminal APIs.",
+  "type": "module",
+  "license": "MIT",
+  "author": "ngominhtam1998",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ngominhtam1998/longtail-sentinel.git"
+  },
+  "bin": {
+    "longtail-sentinel": "./cli.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/run_tests.mjs",
+    "audit": "node cli.mjs audit",
+    "scout": "node cli.mjs scout",
+    "snapshot": "node cli.mjs snapshot",
+    "mcp": "node src/mcp_server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {}
+}

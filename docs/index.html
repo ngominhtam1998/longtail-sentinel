@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LongTail Sentinel — Solana Liquidity Risk &amp; AMM Execution Terminal</title>
+    <meta
+      name="description"
+      content="Real-time Long-Tail Solana Liquidity Risk, Constant-Product AMM Slippage Impact & Autonomous Pre-Trade Guardrail Agent powered by CoinGecko & GeckoTerminal APIs."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d151d'/%3E%3Cpath d='M16 4l10 5.5v11L16 26 6 20.5v-11z' fill='none' stroke='%238dc63f' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='15' r='3.5' fill='%2338bdf8'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <!-- Top Institutional Command & Macro Strip -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" stroke="#8dc63f" stroke-width="2" />
+              <path d="M12 7L17 10V14L12 17L7 14V10L12 7Z" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              LONGTAIL SENTINEL
+              <span class="brand-tag">Solana Mainnet</span>
+            </div>
+            <div class="brand-sub">Solana Liquidity Risk &amp; AMM Guardrail</div>
+          </div>
+        </div>
+
+        <div class="macro-strip mono" id="macroStrip" aria-label="Global crypto macro telemetry">
+          <div class="macro-item">
+            <span class="macro-label">Mkt Cap</span>
+            <span class="macro-val" id="macroMcap">—</span>
+            <span id="macroMcapChg">—</span>
+          </div>
+          <div class="macro-item">
+            <span class="macro-label">BTC Dom</span>
+            <span class="macro-val" id="macroBtcDom">—</span>
+          </div>
+          <div class="macro-item">
+            <span class="macro-label">SOL</span>
+            <span class="macro-val" id="macroSolPrice">—</span>
+            <span id="macroSolChg">—</span>
+          </div>
+          <div class="macro-item">
+            <span class="macro-label">24h Vol</span>
+            <span class="macro-val" id="macroVol">—</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="status-pill snapshot mono" id="liveStatusPill" title="Data freshness indicator">
+            <span class="status-dot"></span>
+            <span id="liveStatusText">LOADING</span>
+          </span>
+          <button type="button" class="btn btn-primary" id="btnRefreshLive">Refresh Live</button>
+          <button type="button" class="btn" id="btnApiKey" title="Configure optional CoinGecko Demo/Pro Analyst API key">
+            API Key
+          </button>
+          <a
+            class="cg-badge"
+            href="https://www.coingecko.com/en/api"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Data provided by CoinGecko
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <!-- Autonomous Triage & Execution Sizing Controls -->
+      <section class="command-deck" aria-label="Autonomous triage and order sizing controls">
+        <div class="field-group">
+          <label class="field-label" for="triageQueryInput">
+            Autonomous Pool Triage — Paste Solana SPL Mint, DEX Pool Address, or Ticker
+          </label>
+          <div class="search-row">
+            <input
+              id="triageQueryInput"
+              class="input"
+              type="text"
+              placeholder="e.g. JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN or pool address or symbol..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="btn btn-primary" id="btnRunTriage">Audit Pool</button>
+          </div>
+          <div class="quick-chips" id="quickChips">
+            <span class="chip-label">Quick inspect:</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="orderUsdInput">Target Order Size (USD)</label>
+          <div class="order-input-wrap">
+            <input id="orderUsdInput" class="input" type="number" min="50" max="5000000" step="500" value="5000" />
+            <div class="preset-row" id="orderPresets">
+              <button type="button" class="preset-btn" data-order="1000">$1k</button>
+              <button type="button" class="preset-btn active" data-order="5000">$5k</button>
+              <button type="button" class="preset-btn" data-order="10000">$10k</button>
+              <button type="button" class="preset-btn" data-order="50000">$50k</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="slippageCapSelect">Slippage Cap</label>
+          <select id="slippageCapSelect" class="select mono">
+            <option value="0.5">&lt;= 0.50%</option>
+            <option value="1.0" selected>&lt;= 1.00%</option>
+            <option value="2.0">&lt;= 2.00%</option>
+            <option value="5.0">&lt;= 5.00%</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="policySelect">Guardrail Policy</label>
+          <select id="policySelect" class="select">
+            <option value="conservative">Conservative (Inst.)</option>
+            <option value="balanced" selected>Balanced (Desk Quant)</option>
+            <option value="aggressive">Aggressive (Scout)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Live Feed Risk Distribution KPI Strip -->
+      <section class="kpi-strip" aria-label="Solana long-tail risk overview">
+        <div class="kpi-card">
+          <span class="kpi-title">Scanned Solana Pools</span>
+          <span class="kpi-val mono" id="kpiTotalPools">—</span>
+          <span class="kpi-sub" id="kpiSourceNotice">CoinGecko v3 + GeckoTerminal v2</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Guardrail Verdict Mix</span>
+          <span class="kpi-val mono" id="kpiVerdictMix">—</span>
+          <span class="kpi-sub">TRADE · SPLIT-ROUTE · AVOID at current order size</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Median Pool Fragility</span>
+          <span class="kpi-val mono" id="kpiMedianFragility">—</span>
+          <span class="kpi-sub">6-factor composite (0 = deep, 100 = critical)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Median Max Safe Clip (&lt;=1%)</span>
+          <span class="kpi-val mono" id="kpiMedianSafeClip">—</span>
+          <span class="kpi-sub">Constant-product AMM single-shot threshold</span>
+        </div>
+      </section>
+
+      <!-- Primary Split Terminal Grid -->
+      <section class="workspace-grid">
+        <!-- LEFT PANEL: Live Solana Long-Tail Pool Scanner -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Solana Long-Tail Pool Scanner</span>
+            <div class="tabs" role="tablist" aria-label="Pool data feeds">
+              <button type="button" class="tab-btn active" data-feed="trending" role="tab" aria-selected="true">
+                Trending Pools
+              </button>
+              <button type="button" class="tab-btn" data-feed="new" role="tab" aria-selected="false">
+                New Launches
+              </button>
+              <button type="button" class="tab-btn" data-feed="benchmark" role="tab" aria-selected="false">
+                SOL Benchmarks
+              </button>
+            </div>
+          </div>
+
+          <div class="scanner-toolbar" id="scannerToolbar">
+            <div class="filter-pills" id="verdictFilters">
+              <button type="button" class="filter-pill active" data-filter="ALL">All</button>
+              <button type="button" class="filter-pill" data-filter="TRADE">TRADE</button>
+              <button type="button" class="filter-pill" data-filter="SPLIT-ROUTE">SPLIT</button>
+              <button type="button" class="filter-pill" data-filter="AVOID">AVOID</button>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <input
+                id="tableFilterInput"
+                class="input"
+                type="text"
+                placeholder="Filter pair / DEX..."
+                style="width: 138px; padding: 5px 8px; font-size: 11.5px;"
+              />
+              <select id="sortSelect" class="select" style="padding: 5px 7px; font-size: 11.5px;">
+                <option value="default">Sort: Feed Rank</option>
+                <option value="fragAsc">Safest First</option>
+                <option value="fragDesc">Riskiest First</option>
+                <option value="liqDesc">Liquidity High</option>
+                <option value="volDesc">24h Vol High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="scanner-table-wrap" id="scannerTableWrap">
+            <table class="data-table" id="poolTable">
+              <thead>
+                <tr>
+                  <th>Pool / DEX</th>
+                  <th class="num">Liquidity</th>
+                  <th class="num">24h Vol</th>
+                  <th class="num">24h Δ</th>
+                  <th class="num">Impact</th>
+                  <th class="num">Fragility</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="poolTableBody">
+                <tr>
+                  <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 28px;">
+                    Loading Solana DEX pool telemetry…
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: Deep Pool Audit, AMM Curve & Autonomous Guardrail Console -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Autonomous Pool Intelligence &amp; Execution Workbench</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm" id="btnExportMd">Export Markdown (.md)</button>
+              <button type="button" class="btn btn-sm" id="btnExportJson">Export JSON (.json)</button>
+              <button type="button" class="btn btn-sm" id="btnCopyCli">Copy CLI</button>
+            </div>
+          </div>
+
+          <div class="audit-body" id="auditWorkbench">
+            <div style="color: var(--text-muted); padding: 40px 0; text-align: center;">
+              Select any Solana pool to run 6-factor fragility &amp; AMM slippage audit…
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer with Mandatory CoinGecko Attribution -->
+    <footer class="footer">
+      <div>
+        <strong>LongTail Sentinel</strong> · Built for the
+        <a href="https://superteam.fun/earn/hackathon/long-tail" target="_blank" rel="noopener noreferrer">
+          CoinGecko × Superteam Long Tail Hackathon
+        </a>
+        (Trading &amp; Financial Markets) · MIT Open Source
+      </div>
+      <div>
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer" style="color: var(--cg-green); font-weight: 600;">
+          Data provided by CoinGecko API &amp; GeckoTerminal
+        </a>
+        · Analytical risk &amp; slippage telemetry only — not financial advice.
+      </div>
+    </footer>
+
+    <!-- Optional API Key Modal (Memory / Session Only — Never Persisted to Disk/Git) -->
+    <div class="modal-backdrop" id="apiKeyModal" role="dialog" aria-modal="true" aria-labelledby="apiKeyModalTitle">
+      <div class="modal-card">
+        <div class="modal-title" id="apiKeyModalTitle">Optional CoinGecko API Key (Demo / Analyst Pro)</div>
+        <p style="margin: 0; color: var(--text-secondary); font-size: 12.5px;">
+          LongTail Sentinel works with <strong>zero API keys</strong> via public CoinGecko v3 + GeckoTerminal v2.
+          If you have a CoinGecko Demo or Analyst/Pro key (500 RPM + Pro Onchain endpoints), paste it below for this browser session only.
+        </p>
+        <div class="field-group">
+          <label class="field-label" for="modalTierSelect">API Tier</label>
+          <select id="modalTierSelect" class="select">
+            <option value="public">Public (Keyless)</option>
+            <option value="demo">Demo Key (x-cg-demo-api-key)</option>
+            <option value="pro">Analyst / Pro Key (x-cg-pro-api-key)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="modalApiKeyInput">CoinGecko API Key (session memory only)</label>
+          <input
+            id="modalApiKeyInput"
+            class="input mono"
+            type="password"
+            placeholder="CG-..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="btnCloseModal">Cancel</button>
+          <button type="button" class="btn" id="btnClearKey">Clear Key</button>
+          <button type="button" class="btn btn-primary" id="btnSaveKey">Apply &amp; Refresh</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./js/app.mjs"></script>
+  </body>
+</html>

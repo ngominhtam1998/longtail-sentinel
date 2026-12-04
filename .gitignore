@@ -1,0 +1,11 @@
+.env
+.env.local
+node_modules/
+qa_out/
+superteam_submit_copy.md
+_superteam_*
+_track_*
+_hackathon_*
+*.log
+.DS_Store
+Thumbs.db
